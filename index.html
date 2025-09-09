@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriTracker - Fitness & Nutrition</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#32b8a3">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="NutriTracker">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <h1 class="nav-brand">🏋️ NutriTracker</h1>
+
+            <!-- Dark Mode Toggle -->
+            <div class="theme-toggle">
+                <button id="theme-toggle-btn" class="btn btn--outline btn--sm" title="Toggle theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-tab" data-tab="meals">
+                    <span class="nav-icon">🍽️</span>
+                    <span>Meals</span>
+                </button>
+                <button class="nav-tab" data-tab="workouts">
+                    <span class="nav-icon">💪</span>
+                    <span>Workouts</span>
+                </button>
+                <button class="nav-tab" data-tab="analytics">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </button>
+                <button class="nav-tab" data-tab="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard" class="tab-content active">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>Today's Overview</h2>
+                <div class="date-info">
+                    <div id="current-day">Loading...</div>
+                    <div id="current-date">Loading...</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card dashboard-card">
+                    <div class="card__body">
+                        <h3>Today's Progress</h3>
+                        <div class="progress-stats">
+                            <div class="stat">
+                                <span class="stat-value" id="calories-consumed">0</span>
+                                <span class="stat-label">Calories</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="protein-consumed">0g</span>
+                                <span class="stat-label">Protein</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="water-consumed">0</span>
+                                <span class="stat-label">Water Glasses</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="meals-completed">0/6</span>
+                                <span class="stat-label">Meals</span>
+                            </div>
+                        </div>
+
+                        <div class="quick-actions-grid">
+                            <button class="btn btn--primary btn--sm" onclick="switchTab('meals')">
+                                🍽️ View Meals
+                            </button>
+                            <button class="btn btn--primary btn--sm" onclick="switchTab('workouts')">
+                                💪 Start Workout
+                            </button>
+                            <button class="btn btn--secondary btn--sm" onclick="logWater()">
+                                💧 Log Water
+                            </button>
+                            <button class="btn btn--secondary btn--sm" onclick="logWeight()">
+                                ⚖️ Log Weight
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="card__body">
+                        <h3>Quick Summary</h3>
+                        <div id="today-summary" class="summary-preview">
+                            Loading today's summary...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Status -->
+            <div id="notification-banner" class="notification-banner hidden">
+                <div class="notification-banner__content">
+                    <div>
+                        <strong>Notifications:</strong> 
+                        <span id="notification-status">Checking...</span>
+                    </div>
+                    <button class="btn btn--sm btn--secondary" onclick="requestNotificationPermission()">
+                        Enable
+                    </button>
+                </div>
+                <div class="notification-help">
+                    <small>
+                        If notifications aren't working, try refreshing the page and clicking "Allow" when prompted.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Meals Tab -->
+    <div id="meals" class="tab-content">
+        <div class="container">
+            <div class="section-header">
+                <h2>Today's Meal Plan</h2>
+                <div>
+                    <button class="btn btn--secondary btn--sm" onclick="showMealEditor()">
+                        ✏️ Customize Plan
+                    </button>
+                </div>
+            </div>
+
+            <div class="meals-grid" id="meals-grid">
+                <!-- Meals will be loaded here -->
+            </div>
+
+            <div class="nutrition-summary">
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Daily Calories</span>
+                    <span class="nutrition-value" id="total-calories">0</span>
+                </div>
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Daily Protein</span>
+                    <span class="nutrition-value" id="total-protein">0g</span>
+                </div>
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Meals Completed</span>
+                    <span class="nutrition-value" id="completed-meals">0/6</span>
+                </div>
+            </div>
+
+            <div id="meal-editor" class="meal-editor hidden">
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Customize Meal Plan</h3>
+
+                        <div class="editor-controls">
+                            <label class="form-label">
+                                Day:
+                                <select id="edit-day" class="form-control day-selector">
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                    <option value="Saturday">Saturday</option>
+                                    <option value="Sunday">Sunday</option>
+                                </select>
+                            </label>
+                            <button class="btn btn--primary" onclick="loadMealEditor()">
+                                Load Day
+                            </button>
+                        </div>
+
+                        <div id="meal-editor-content">
+                            <!-- Meal editing forms will be loaded here -->
+                        </div>
+
+                        <div class="editor-actions">
+                            <button class="btn btn--primary" onclick="saveMealPlan()">
+                                💾 Save Changes
+                            </button>
+                            <button class="btn btn--secondary" onclick="resetMealPlan()">
+                                🔄 Reset to Default
+                            </button>
+                            <button class="btn btn--outline" onclick="closeMealEditor()">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workouts Tab -->
+    <div id="workouts" class="tab-content">
+        <div class="container">
+            <div class="section-header">
+                <h2>Today's Workout</h2>
+            </div>
+
+            <div id="workout-plan">
+                <!-- Workout plan will be loaded here -->
+            </div>
+
+            <div class="workout-progress">
+                <div class="day-progress">
+                    <div class="day-name">Mon</div>
+                    <div class="day-status" id="monday-status">○</div>
+                </div>
+                <div class="day-progress">
+                    <div class="day-name">Tue</div>
+                    <div class="day-status" id="tuesday-status">○</div>
+                </div>
+                <div class="day-progress">
+                    <div class="day-name">Wed</div>
+                    <div class="day-status" id="wednesday-status">○</div>
+                </div>
+                <div class="day-progress">
+                    <div class="day-name">Thu</div>
+                    <div class="day-status" id="thursday-status">○</div>
+                </div>
+                <div class="day-progress">
+                    <div class="day-name">Fri</div>
+                    <div class="day-status" id="friday-status">○</div>
+                </div>
+                <div class="day-progress">
+                    <div class="day-name">Sat</div>
+                    <div class="day-status" id="saturday-status">○</div>
+                </div>
+                <div class="day-progress">
+                    <div class="day-name">Sun</div>
+                    <div class="day-status" id="sunday-status">○</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div id="analytics" class="tab-content">
+        <div class="container">
+            <div class="section-header">
+                <h2>Analytics & Progress</h2>
+                <div class="chart-controls">
+                    <label class="form-label">
+                        Time Period:
+                        <select id="time-period" class="form-control" onchange="loadAnalytics()">
+                            <option value="7">Last 7 days</option>
+                            <option value="30" selected>Last 30 days</option>
+                            <option value="90">Last 3 months</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Calories Intake</h3>
+                        <div class="chart-container">
+                            <canvas id="calories-chart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-info">
+                            Tracking daily calorie consumption from <strong>logged meals only</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Water Consumption</h3>
+                        <div class="chart-container">
+                            <canvas id="water-chart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-info">
+                            Daily water intake from <strong>actual logs</strong> (glasses)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Workout Completion</h3>
+                        <div class="chart-container">
+                            <canvas id="workout-chart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-info">
+                            Weekly workout completion from <strong>recorded sessions</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Weight Progress</h3>
+                        <div class="chart-container">
+                            <canvas id="weight-chart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-info">
+                            Weight tracking from <strong>manual entries</strong> (kg)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-summary">
+                <h3>Summary Statistics</h3>
+                <div class="summary-grid">
+                    <div class="summary-stat">
+                        <span class="summary-value" id="avg-calories">0</span>
+                        <span class="summary-label">Avg Daily Calories</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="summary-value" id="avg-water">0</span>
+                        <span class="summary-label">Avg Daily Water</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="summary-value" id="workout-streak">0</span>
+                        <span class="summary-label">Workout Streak</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="summary-value" id="total-workouts">0</span>
+                        <span class="summary-label">Total Workouts</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="settings" class="tab-content">
+        <div class="container">
+            <h2>Settings</h2>
+
+            <div class="card">
+                <div class="card__body">
+                    <h3>Notifications</h3>
+                    <div class="notification-settings">
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="enable-meal-notifications">
+                                <div class="setting-text">
+                                    <strong>Meal Notifications</strong>
+                                    <small>Get reminders for meal times</small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="enable-water-notifications">
+                                <div class="setting-text">
+                                    <strong>Water Reminders</strong>
+                                    <small>Regular hydration reminders (every 2 hours)</small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="enable-workout-notifications">
+                                <div class="setting-text">
+                                    <strong>Workout Reminders</strong>
+                                    <small>Daily workout notifications at</small>
+                                    <input type="time" id="workout-time" value="18:00">
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__body">
+                    <h3>App Settings</h3>
+                    <div class="app-settings">
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <div class="setting-text">
+                                    <strong>Daily Water Goal</strong>
+                                    <small>Target glasses per day</small>
+                                </div>
+                                <input type="number" id="water-goal" value="8" min="1" max="20">
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <div class="setting-text">
+                                    <strong>Theme</strong>
+                                    <small>Choose your preferred theme</small>
+                                </div>
+                                <select id="theme-select" class="form-control">
+                                    <option value="auto">Auto (System)</option>
+                                    <option value="light">Light</option>
+                                    <option value="dark">Dark</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: var(--space-24);">
+                        <button class="btn btn--primary" onclick="saveSettings()">
+                            💾 Save Settings
+                        </button>
+                        <button class="btn btn--outline" onclick="exportData()">
+                            📤 Export Data
+                        </button>
+                        <button class="btn btn--secondary" onclick="showResetModal()">
+                            🔄 Reset All Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Messages -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Reset All Data</h3>
+            <p>This will reset all your progress and custom settings.</p>
+            <p><strong>Are you sure you want to perform this action?</strong></p>
+            <div class="modal-actions">
+                <button class="btn btn--primary" onclick="confirmReset()">Yes, Reset</button>
+                <button class="btn btn--outline" onclick="hideResetModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
